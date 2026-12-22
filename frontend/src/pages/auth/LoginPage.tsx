@@ -28,11 +28,11 @@ export function LoginPage({ portal }: { portal: 'student' | 'admin' }) {
   return (
     <div>
       <h1 className="font-[family-name:var(--font-display)] text-3xl">{portal === 'student' ? 'Student login' : 'Staff login'}</h1>
-      <p className="mt-3 text-sm text-[var(--color-blue)]">
-        {portal === 'student'
-          ? 'DEMO login: SPIT2026DEMO001 or zara.p@example.net / ChangeMeDemo!23'
-          : 'DEMO staff login: xena.w@example.org / ChangeMeDemo!23'}
-      </p>
+      {portal === 'student' && (
+        <p className="mt-3 text-sm text-[var(--color-blue)]">
+          DEMO login: SPIT2026DEMO001 or zara.p@example.net / ChangeMeDemo!23
+        </p>
+      )}
       <form className="mt-6 space-y-4" onSubmit={onSubmit}>
         <label className="block text-sm">
           {portal === 'student' ? 'Student ID or email' : 'Staff email'}
