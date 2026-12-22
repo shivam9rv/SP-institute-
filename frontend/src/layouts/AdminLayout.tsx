@@ -14,7 +14,7 @@ export function AdminLayout() {
     <div className="min-h-screen bg-[var(--color-grey)]">
       <header className="bg-[var(--color-navy)] text-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
-          <Logo compact />
+          <Logo compact inverted />
           <Link to="/" className="text-sm text-white">
             Public site
           </Link>
