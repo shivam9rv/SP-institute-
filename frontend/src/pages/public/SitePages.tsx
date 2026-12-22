@@ -69,8 +69,6 @@ export function ProgrammeDetailPage() {
       </div>
     </section>
     <section className="mx-auto max-w-3xl px-4 py-16">
-      <p className="text-xs uppercase tracking-[0.16em] text-[var(--color-gold)]">{item.level}</p>
-      <h1 className="mt-3 font-[family-name:var(--font-display)] text-4xl">{item.name}</h1>
       <DemoBadge show={item.is_demo} />
       <p className="mt-4 text-[var(--color-blue)]">{item.overview}</p>
       <dl className="mt-8 grid gap-4 sm:grid-cols-2">
