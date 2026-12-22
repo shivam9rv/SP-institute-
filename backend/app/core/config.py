@@ -1,5 +1,6 @@
 from functools import lru_cache
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -36,6 +37,23 @@ class Settings(BaseSettings):
     razorpay_key_secret: str = ""
 
     seed_demo: bool = True
+
+    @field_validator("database_url")
+    @classmethod
+    def normalize_database_url(cls, value: str) -> str:
+        if value.startswith("postgres://"):
+            value = "postgresql://" + value.removeprefix("postgres://")
+        if value.startswith("postgresql://"):
+            value = "postgresql+psycopg://" + value.removeprefix("postgresql://")
+        return value
+
+    @property
+    def cors_origins(self) -> list[str]:
+        origins = [item.strip() for item in self.frontend_origin.split(",") if item.strip()]
+        for extra in ("http://localhost:4173", "http://127.0.0.1:5173"):
+            if extra not in origins:
+                origins.append(extra)
+        return origins
 
 
 @lru_cache

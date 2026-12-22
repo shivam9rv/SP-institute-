@@ -8,8 +8,9 @@ COPY pyproject.toml ./
 COPY app ./app
 COPY alembic ./alembic
 COPY alembic.ini ./
-RUN pip install --no-cache-dir .
+COPY start.sh ./
+RUN pip install --no-cache-dir . && chmod +x start.sh
 
 EXPOSE 8000
 
-CMD ["sh", "-c", "alembic upgrade head && python -m app.seed.run && uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+CMD ["./start.sh"]
