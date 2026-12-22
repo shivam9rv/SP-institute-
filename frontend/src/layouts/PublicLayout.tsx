@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import { fetchHome, fetchNavigation } from '../api/public'
+import { ChatBot } from '../components/ChatBot'
 import { DemoBadge } from '../components/DemoBadge'
 import { Logo } from '../components/Logo'
 
@@ -89,6 +90,7 @@ export function PublicLayout() {
           </div>
         </div>
       </footer>
+      <ChatBot />
     </div>
   )
 }

@@ -1,4 +1,5 @@
 import { NavLink, Navigate, Outlet, Link } from 'react-router-dom'
+import { ChatBot } from '../components/ChatBot'
 import { Logo } from '../components/Logo'
 import { useAuth } from '../lib/auth'
 
@@ -55,6 +56,7 @@ export function StudentLayout() {
           <Outlet />
         </main>
       </div>
+      <ChatBot />
     </div>
   )
 }

@@ -40,6 +40,11 @@ a {
   color: var(--color-navy) !important;
 }
 
+.chat-link {
+  color: var(--color-navy) !important;
+  text-decoration: underline;
+}
+
 .nav-active {
   background: var(--color-navy);
   color: #ffffff !important;

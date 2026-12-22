@@ -5,13 +5,19 @@ from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session, selectinload
 
+from app.core.config import get_settings
 from app.core.errors import envelope
 from app.db.session import get_db
 from app.models.academic import ContactEnquiry, Course, Department, Event, NewsArticle, Programme
 from app.models.cms import WebsitePage
+from app.services.chat import answer_question
 from app.services.public import get_announcements, get_home, get_navigation, get_public_settings
 
 router = APIRouter(prefix="/public", tags=["public"])
+
+
+class ChatIn(BaseModel):
+    message: str = Field(min_length=1, max_length=500)
 
 
 class ContactIn(BaseModel):
@@ -247,6 +253,13 @@ def public_event_detail(slug: str, db: Session = Depends(get_db)):
             "is_demo": row.is_demo,
         }
     )
+
+
+@router.post("/chat")
+def public_chat(payload: ChatIn, db: Session = Depends(get_db)):
+    if get_settings().app_env != "development":
+        raise HTTPException(status_code=404, detail="Chat is available on the local server only")
+    return envelope(answer_question(db, payload.message))
 
 
 @router.get("/contact")
