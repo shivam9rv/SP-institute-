@@ -1,3 +1,4 @@
+# Production image is frontend/Dockerfile. This file remains for explicit builds.
 FROM node:22-alpine AS build
 
 WORKDIR /app
@@ -17,6 +18,7 @@ COPY nginx.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=build /app/dist /usr/share/nginx/html
 
 ENV PORT=8080
-ENV API_UPSTREAM=http://api.railway.internal:8000
+ENV API_UPSTREAM=https://api-production-69cead58.up.railway.app
+ENV API_HOST=api-production-69cead58.up.railway.app
 
 EXPOSE 8080
