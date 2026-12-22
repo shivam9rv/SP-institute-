@@ -3,6 +3,7 @@ from datetime import UTC, datetime
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session, selectinload
 
+from app.models.academic import Course, Department, Event, NewsArticle, Programme
 from app.models.cms import Announcement, NavigationItem, SiteSetting, WebsitePage
 
 
@@ -82,6 +83,14 @@ def get_home(db: Session) -> dict:
     ]
     headline = settings.get("hero.headline") or hero.get("heading") or "Building Knowledge. Inspiring Innovation. Shaping Tomorrow."
     nav = get_navigation(db)
+    programmes = db.scalars(select(Programme).where(Programme.status == "published", Programme.deleted_at.is_(None)).limit(6)).all()
+    departments = db.scalars(select(Department).where(Department.deleted_at.is_(None)).limit(6)).all()
+    news = db.scalars(
+        select(NewsArticle).where(NewsArticle.status == "published", NewsArticle.deleted_at.is_(None)).order_by(NewsArticle.published_at.desc()).limit(3)
+    ).all()
+    events = db.scalars(
+        select(Event).where(Event.status == "published", Event.deleted_at.is_(None)).order_by(Event.starts_at).limit(3)
+    ).all()
     return {
         "hero": {
             "headline": headline,
@@ -89,13 +98,21 @@ def get_home(db: Session) -> dict:
             "buttons": buttons,
         },
         "introduction": sections.get("introduction"),
-        "programmes": [],
-        "departments": [],
+        "programmes": [
+            {"slug": row.slug, "name": row.name, "level": row.level, "is_demo": row.is_demo} for row in programmes
+        ],
+        "departments": [
+            {"slug": row.slug, "name": row.name, "is_demo": row.is_demo} for row in departments
+        ],
         "why_choose": sections.get("why_choose"),
         "research": sections.get("research"),
         "campus_life": sections.get("campus_life"),
-        "news": [],
-        "events": [],
+        "news": [
+            {"slug": row.slug, "title": row.title, "excerpt": row.excerpt, "is_demo": row.is_demo} for row in news
+        ],
+        "events": [
+            {"slug": row.slug, "title": row.title, "starts_at": row.starts_at.isoformat(), "is_demo": row.is_demo} for row in events
+        ],
         "admission_announcement": sections.get("admission_announcement"),
         "testimonials": [],
         "partners": [],

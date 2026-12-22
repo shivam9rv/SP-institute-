@@ -1,11 +1,15 @@
 :root {
   --color-navy: #0b1f3a;
+  --color-navy-deep: #071526;
   --color-white: #ffffff;
   --color-gold: #b08d57;
-  --color-grey: #f4f5f7;
+  --color-gold-soft: #e8d7b8;
+  --color-grey: #f3f1eb;
   --color-blue: #3d5a80;
+  --color-ink: #1c2838;
   --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Times New Roman", serif;
   --font-body: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --shadow-soft: 0 18px 40px rgba(11, 31, 58, 0.08);
 }
 
 html,
@@ -17,15 +21,37 @@ body,
 body {
   margin: 0;
   background: var(--color-white);
-  color: var(--color-navy);
+  color: var(--color-ink);
   font-family: var(--font-body);
 }
 
 a {
   color: inherit;
+  text-decoration: none;
+}
+
+.btn-navy {
+  background: var(--color-navy);
+  color: #ffffff !important;
+}
+
+.btn-gold {
+  background: var(--color-gold);
+  color: var(--color-navy) !important;
+}
+
+.nav-active {
+  background: var(--color-navy);
+  color: #ffffff !important;
 }
 
 :focus-visible {
   outline: 2px solid var(--color-gold);
   outline-offset: 2px;
+}
+
+.spit-hero {
+  background:
+    radial-gradient(circle at 80% 20%, rgba(176, 141, 87, 0.22), transparent 28%),
+    linear-gradient(135deg, var(--color-navy-deep), var(--color-navy) 55%, #16365c);
 }

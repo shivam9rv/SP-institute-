@@ -22,29 +22,29 @@ export function PublicLayout() {
   const header = nav.data?.header?.length ? nav.data.header : fallbackNav
 
   return (
-    <div className="flex min-h-screen flex-col bg-white text-[var(--color-navy)]">
+    <div className="flex min-h-screen flex-col bg-white text-[var(--color-ink)]">
       <a href="#content" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:bg-white focus:px-3 focus:py-2">
         Skip to content
       </a>
       {announcement && (
-        <div className="bg-[var(--color-navy)] px-4 py-2 text-center text-sm text-white">
+        <div className="bg-[var(--color-navy-deep)] px-4 py-2 text-center text-sm text-white">
           {announcement.href ? <Link to={announcement.href}>{announcement.title}</Link> : announcement.title}
           <DemoBadge show={announcement.is_demo} />
         </div>
       )}
-      <header className="border-b border-[var(--color-grey)]">
+      <header className="sticky top-0 z-20 border-b border-[var(--color-gold-soft)] bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4">
           <Logo />
           <div className="flex items-center gap-4 text-sm">
-            <Link to="/search">Search</Link>
-            <Link to="/student">Student portal</Link>
-            <Link to="/admissions/apply" className="border border-[var(--color-navy)] px-3 py-1.5">
+            <Link to="/search" className="hover:text-[var(--color-gold)]">Search</Link>
+            <Link to="/student/login" className="hover:text-[var(--color-gold)]">Student portal</Link>
+            <Link to="/admissions/apply" className="btn-navy px-4 py-2">
               Apply Now
             </Link>
           </div>
         </div>
         <nav aria-label="Primary" className="border-t border-[var(--color-grey)]">
-          <ul className="mx-auto flex max-w-6xl flex-wrap gap-x-5 gap-y-2 px-4 py-3 text-sm">
+          <ul className="mx-auto flex max-w-6xl flex-wrap gap-x-6 gap-y-2 px-4 py-3 text-sm tracking-wide">
             {header.map((item) => (
               <li key={item.href}>
                 <NavLink
@@ -61,13 +61,13 @@ export function PublicLayout() {
       <main id="content" className="flex-1">
         <Outlet />
       </main>
-      <footer className="mt-16 bg-[var(--color-navy)] text-white">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 md:grid-cols-3">
+      <footer className="bg-[var(--color-navy-deep)] text-white">
+        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 md:grid-cols-3">
           <div>
-            <p className="font-[family-name:var(--font-display)] text-xl">SP Institute of Technology</p>
-            <p className="mt-2 text-sm text-white/80">[Address placeholder]</p>
-            <p className="text-sm text-white/80">[Phone placeholder]</p>
-            <p className="text-sm text-white/80">[Email placeholder]</p>
+            <Logo inverted />
+            <p className="mt-4 text-sm text-white/75">[Address placeholder]</p>
+            <p className="text-sm text-white/75">[Phone placeholder]</p>
+            <p className="text-sm text-white/75">[Email placeholder]</p>
           </div>
           <div>
             <p className="text-sm tracking-[0.16em] uppercase text-[var(--color-gold)]">Visit</p>
@@ -80,8 +80,10 @@ export function PublicLayout() {
             </ul>
           </div>
           <div>
-            <p className="text-sm tracking-[0.16em] uppercase text-[var(--color-gold)]">Newsletter</p>
-            <p className="mt-3 text-sm text-white/80">Newsletter signup will be available in a later phase.</p>
+            <p className="text-sm tracking-[0.16em] uppercase text-[var(--color-gold)]">Institute</p>
+            <p className="mt-3 text-sm text-white/75">
+              Official history, leadership, accreditation, and fees will be published by the institute. Sample records are labelled DEMO.
+            </p>
           </div>
         </div>
       </footer>

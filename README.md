@@ -61,10 +61,10 @@ Development seed writes:
 - Hero headline: Building Knowledge. Inspiring Innovation. Shaping Tomorrow.
 - One DEMO announcement
 
-Default local DEMO Super Admin (development only):
+Default local DEMO accounts (development only):
 
-- Email: `xena.w@example.org`
-- Password: `ChangeMeDemo!23`
+- Super Admin: `xena.w@example.org` / `ChangeMeDemo!23`
+- Student: `SPIT2026DEMO001` or `zara.p@example.net` / `ChangeMeDemo!23`
 
 Change these in `.env` before any shared deployment.
 

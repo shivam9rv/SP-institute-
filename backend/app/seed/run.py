@@ -7,6 +7,7 @@ from app.core.security import hash_password
 from app.db.session import SessionLocal
 from app.models.cms import Announcement, NavigationItem, SiteSetting, WebsitePage, WebsitePageSection
 from app.models.identity import Permission, Role, RolePermission, User, UserRole
+from app.seed.demo import seed_demo
 
 ROLES = [
     ("super_admin", "Super Admin"),
@@ -209,6 +210,9 @@ def seed() -> None:
                 db.add(NavigationItem(menu="footer", label=label, href=href, sort_order=index, is_visible=True))
             db.add(NavigationItem(menu="important_links", label="Admissions", href="/admissions", sort_order=0, is_visible=True))
             db.add(NavigationItem(menu="important_links", label="Contact", href="/contact", sort_order=1, is_visible=True))
+
+        if settings.seed_demo:
+            seed_demo(db, admin)
 
         db.commit()
     except Exception:

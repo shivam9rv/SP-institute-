@@ -9,7 +9,9 @@ from redis import Redis
 from sqlalchemy import text
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from app.api.v1.auth import router as auth_router
 from app.api.v1.public import router as public_router
+from app.api.v1.student import router as student_router
 from app.core.config import get_settings
 from app.core.errors import envelope, error_body, http_exception_handler, validation_exception_handler
 from app.db.session import engine
@@ -29,6 +31,8 @@ app.add_middleware(
 app.add_exception_handler(StarletteHTTPException, http_exception_handler)
 app.add_exception_handler(RequestValidationError, validation_exception_handler)
 app.include_router(public_router, prefix="/api/v1")
+app.include_router(auth_router, prefix="/api/v1")
+app.include_router(student_router, prefix="/api/v1")
 
 
 @app.middleware("http")

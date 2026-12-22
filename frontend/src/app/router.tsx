@@ -1,4 +1,4 @@
-import { createBrowserRouter } from 'react-router-dom'
+import { createBrowserRouter, useParams } from 'react-router-dom'
 import { AdminLayout } from '../layouts/AdminLayout'
 import { AuthLayout } from '../layouts/AuthLayout'
 import { PublicLayout } from '../layouts/PublicLayout'
@@ -7,15 +7,32 @@ import { AdminHomePage } from '../pages/admin/AdminHomePage'
 import { LoginPage } from '../pages/auth/LoginPage'
 import { HomePage } from '../pages/public/HomePage'
 import { NotFoundPage } from '../pages/public/NotFoundPage'
-import { PlaceholderPage } from '../pages/public/PlaceholderPage'
-import { StudentHomePage } from '../pages/student/StudentHomePage'
-
-const later = (title: string) => (
-  <PlaceholderPage
-    title={title}
-    body="This destination is part of the institute information architecture. Full content will be connected in the public-site phase."
-  />
-)
+import {
+  CmsPage,
+  ContactPage,
+  CourseDetailPage,
+  CoursesPage,
+  EventDetailPage,
+  EventsPage,
+  NewsDetailPage,
+  NewsPage,
+  ProgrammesPage,
+  SearchPage,
+} from '../pages/public/SitePages'
+import {
+  StudentAcademicsPage,
+  StudentAssignmentDetailPage,
+  StudentAssignmentsPage,
+  StudentAttendancePage,
+  StudentDashboardPage,
+  StudentDocumentsPage,
+  StudentExaminationsPage,
+  StudentFeesPage,
+  StudentLibraryPage,
+  StudentNotificationsPage,
+  StudentProfilePage,
+  StudentSupportPage,
+} from '../pages/student/StudentPages'
 
 export const router = createBrowserRouter([
   {
@@ -23,22 +40,27 @@ export const router = createBrowserRouter([
     element: <PublicLayout />,
     children: [
       { index: true, element: <HomePage /> },
-      { path: 'about', element: later('About') },
-      { path: 'about/*', element: later('About') },
-      { path: 'academics', element: later('Academics') },
-      { path: 'academics/*', element: later('Academics') },
-      { path: 'admissions', element: later('Admissions') },
-      { path: 'admissions/*', element: later('Admissions') },
-      { path: 'research', element: later('Research') },
-      { path: 'research/*', element: later('Research') },
-      { path: 'campus', element: later('Campus') },
-      { path: 'campus/*', element: later('Campus') },
-      { path: 'news', element: later('News') },
-      { path: 'news/*', element: later('News') },
-      { path: 'events', element: later('Events') },
-      { path: 'events/*', element: later('Events') },
-      { path: 'contact', element: later('Contact') },
-      { path: 'search', element: later('Search') },
+      { path: 'about', element: <CmsPage slug="about" fallbackTitle="About" /> },
+      { path: 'about/:page', element: <AboutChild /> },
+      { path: 'academics', element: <CmsPage slug="academics" fallbackTitle="Academics" /> },
+      { path: 'academics/programmes', element: <ProgrammesPage /> },
+      { path: 'academics/programmes/:slug', element: <CmsPage slug="academics" fallbackTitle="Programme" /> },
+      { path: 'academics/courses', element: <CoursesPage /> },
+      { path: 'academics/courses/:slug', element: <CourseDetailPage /> },
+      { path: 'academics/:page', element: <CmsPage slug="academics" fallbackTitle="Academics" /> },
+      { path: 'admissions', element: <CmsPage slug="admissions" fallbackTitle="Admissions" /> },
+      { path: 'admissions/apply', element: <CmsPage slug="admissions/apply" fallbackTitle="Apply" /> },
+      { path: 'admissions/:page', element: <AboutChild prefix="admissions" /> },
+      { path: 'research', element: <CmsPage slug="research" fallbackTitle="Research" /> },
+      { path: 'research/*', element: <CmsPage slug="research" fallbackTitle="Research" /> },
+      { path: 'campus', element: <CmsPage slug="campus" fallbackTitle="Campus" /> },
+      { path: 'campus/*', element: <CmsPage slug="campus" fallbackTitle="Campus" /> },
+      { path: 'news', element: <NewsPage /> },
+      { path: 'news/:slug', element: <NewsDetailPage /> },
+      { path: 'events', element: <EventsPage /> },
+      { path: 'events/:slug', element: <EventDetailPage /> },
+      { path: 'contact', element: <ContactPage /> },
+      { path: 'search', element: <SearchPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },
@@ -56,8 +78,18 @@ export const router = createBrowserRouter([
     path: '/student',
     element: <StudentLayout />,
     children: [
-      { index: true, element: <StudentHomePage /> },
-      { path: '*', element: <StudentHomePage /> },
+      { index: true, element: <StudentDashboardPage /> },
+      { path: 'profile', element: <StudentProfilePage /> },
+      { path: 'attendance', element: <StudentAttendancePage /> },
+      { path: 'academics', element: <StudentAcademicsPage /> },
+      { path: 'assignments', element: <StudentAssignmentsPage /> },
+      { path: 'assignments/:id', element: <StudentAssignmentDetailPage /> },
+      { path: 'examinations', element: <StudentExaminationsPage /> },
+      { path: 'fees', element: <StudentFeesPage /> },
+      { path: 'library', element: <StudentLibraryPage /> },
+      { path: 'notifications', element: <StudentNotificationsPage /> },
+      { path: 'support', element: <StudentSupportPage /> },
+      { path: 'documents', element: <StudentDocumentsPage /> },
     ],
   },
   {
@@ -69,3 +101,9 @@ export const router = createBrowserRouter([
     ],
   },
 ])
+
+function AboutChild({ prefix = 'about' }: { prefix?: string }) {
+  const params = useParams()
+  const slug = `${prefix}/${params.page ?? ''}`.replace(/\/$/, '')
+  return <CmsPage slug={slug} fallbackTitle="Page" />
+}

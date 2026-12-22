@@ -1,5 +1,6 @@
-import { Link, Outlet } from 'react-router-dom'
+import { Link, Navigate, Outlet } from 'react-router-dom'
 import { Logo } from '../components/Logo'
+import { useAuth } from '../lib/auth'
 
 const links = [
   ['Dashboard', '/admin'],
@@ -10,6 +11,10 @@ const links = [
 ]
 
 export function AdminLayout() {
+  const { user } = useAuth()
+  if (!user || user.roles.includes('student') && user.roles.length === 1) {
+    return <Navigate to="/admin/login" replace />
+  }
   return (
     <div className="min-h-screen bg-[var(--color-grey)]">
       <header className="bg-[var(--color-navy)] text-white">

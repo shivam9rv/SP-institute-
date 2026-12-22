@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="SP Institute of Technology">
+  <circle cx="64" cy="64" r="60" fill="#0B1F3A"/>
+  <circle cx="64" cy="64" r="54" fill="none" stroke="#B08D57" stroke-width="2.5"/>
+  <circle cx="64" cy="64" r="48" fill="none" stroke="#B08D57" stroke-width="0.8"/>
+  <polygon points="64,16 67.2,24.8 76.4,24.8 69,30.2 71.8,39 64,33.6 56.2,39 59,30.2 51.6,24.8 60.8,24.8" fill="#B08D57"/>
+  <text x="64" y="78" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="34" fill="#F7F4EC">SP</text>
+  <path d="M40 90c8-6 16-6 24 0 8-6 16-6 24 0v8c-8-5-16-5-24 0-8-5-16-5-24 0z" fill="none" stroke="#B08D57" stroke-width="1.6"/>
+</svg>
