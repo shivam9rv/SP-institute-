@@ -73,6 +73,8 @@ HEADER_NAV = [
     ("Admissions", "/admissions"),
     ("Research", "/research"),
     ("Campus", "/campus"),
+    ("Achievements", "/achievements"),
+    ("Placements", "/placements"),
     ("News", "/news"),
     ("Events", "/events"),
     ("Contact", "/contact"),
@@ -86,12 +88,12 @@ FOOTER_NAV = [
 ]
 
 HOME_SECTIONS = [
-    ("hero", "Building Knowledge. Inspiring Innovation. Shaping Tomorrow.", "A public institute website for study, research, and campus life. Official history, leadership, accreditation, and fees will appear here when published."),
-    ("introduction", "Introduction", "This introduction is an editable placeholder. Replace it from the admin CMS when official copy is available."),
-    ("why_choose", "Why choose SP Institute of Technology", "Reasons to study here will be published by the institute. This block is a placeholder."),
-    ("research", "Research", "Research centres, projects, and publications will appear here when records are published."),
-    ("campus_life", "Campus life", "Campus facilities and student activities will appear here when records are published."),
-    ("admission_announcement", "Admissions", "Admission dates and eligibility will be published by the institute. DEMO applications may be used in development."),
+    ("hero", "Building Knowledge. Inspiring Innovation. Shaping Tomorrow.", "A public institute website for study, research, campus life, and student opportunity. Official history, leadership, accreditation, and fees will appear here when published."),
+    ("introduction", "A place to learn, build, and belong", "SP Institute of Technology brings teaching, laboratories, library study, and campus life into one public website. The pages below use clearly labelled DEMO records so visitors can see how the institute site will look once official copy is published."),
+    ("why_choose", "Why choose SP Institute of Technology", "Students can explore programmes, campus facilities, research activity, and placement preparation from one website. Official reasons and outcomes will replace these DEMO notes when the institute publishes them."),
+    ("research", "Research and innovation", "DEMO research themes include computing, electronics, design, and applied engineering. Official centres, projects, and publications will appear when records are published."),
+    ("campus_life", "Campus life", "DEMO campus notes cover classrooms, laboratories, the library, sports, and student clubs. Official facility details will replace these samples."),
+    ("admission_announcement", "Admissions", "Admission dates, eligibility, and fees will be published by the institute. Until then, visitors can read the DEMO admissions guide and use the enquiry form."),
 ]
 
 
@@ -158,6 +160,14 @@ def seed() -> None:
             upsert_setting(db, key, value)
 
         home = db.scalar(select(WebsitePage).where(WebsitePage.slug == "home"))
+        if home:
+            existing = {section.key: section for section in home.sections}
+            for index, (key, heading, body) in enumerate(HOME_SECTIONS):
+                section = existing.get(key)
+                if section:
+                    section.heading = heading
+                    section.body = body
+                    section.sort_order = index
         if not home:
             home = WebsitePage(
                 slug="home",
@@ -203,13 +213,25 @@ def seed() -> None:
                 )
             )
 
-        if not db.scalar(select(NavigationItem).limit(1)):
-            for index, (label, href) in enumerate(HEADER_NAV):
+        nav_rows = db.scalars(select(NavigationItem)).all()
+        existing_nav = {(row.menu, row.href): row for row in nav_rows}
+        for index, (label, href) in enumerate(HEADER_NAV):
+            row = existing_nav.get(("header", href))
+            if row:
+                row.label = label
+                row.sort_order = index
+                row.is_visible = True
+            else:
                 db.add(NavigationItem(menu="header", label=label, href=href, sort_order=index, is_visible=True))
-            for index, (label, href) in enumerate(FOOTER_NAV):
+        for index, (label, href) in enumerate(FOOTER_NAV):
+            if ("footer", href) not in existing_nav:
                 db.add(NavigationItem(menu="footer", label=label, href=href, sort_order=index, is_visible=True))
+        if ("important_links", "/admissions") not in existing_nav:
             db.add(NavigationItem(menu="important_links", label="Admissions", href="/admissions", sort_order=0, is_visible=True))
+        if ("important_links", "/contact") not in existing_nav:
             db.add(NavigationItem(menu="important_links", label="Contact", href="/contact", sort_order=1, is_visible=True))
+        if ("important_links", "/placements") not in existing_nav:
+            db.add(NavigationItem(menu="important_links", label="Placements", href="/placements", sort_order=2, is_visible=True))
 
         if settings.seed_demo:
             seed_demo(db, admin)

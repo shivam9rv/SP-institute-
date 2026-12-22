@@ -10,22 +10,68 @@ import {
   fetchNews,
   fetchNewsItem,
   fetchPage,
+  fetchProgramme,
   fetchProgrammes,
   searchSite,
   sendContact,
 } from '../../api/public'
 import { DemoBadge } from '../../components/DemoBadge'
 
+const pageImages: Record<string, string> = {
+  about: '/images/campus-hero.jpg',
+  academics: '/images/classroom.jpg',
+  admissions: '/images/campus-life.jpg',
+  research: '/images/research.jpg',
+  campus: '/images/library.jpg',
+  achievements: '/images/laboratory.jpg',
+  placements: '/images/classroom.jpg',
+  contact: '/images/campus-hero.jpg',
+}
+
 export function CmsPage({ slug, fallbackTitle }: { slug: string; fallbackTitle: string }) {
   const page = useQuery({ queryKey: ['page', slug], queryFn: () => fetchPage(slug) })
   if (page.isLoading) return <p className="mx-auto max-w-3xl px-4 py-16">Loading…</p>
   const title = page.data?.title || fallbackTitle
-  const body = page.data?.sections[0]?.body || 'This page is an editable placeholder.'
+  const sections = page.data?.sections?.length ? page.data.sections : [{ heading: title, body: 'This page is an editable placeholder.' }]
+  const image = pageImages[slug.split('/')[0]] || '/images/campus-hero.jpg'
+  return (
+    <>
+      <section className="page-banner text-white" style={{ ['--banner-image' as string]: `url("${image}")` }}>
+        <div className="mx-auto max-w-6xl px-4 py-20">
+          {page.data?.is_placeholder && <p className="text-xs tracking-[0.18em] uppercase text-[var(--color-gold)]">DEMO content</p>}
+          <h1 className="mt-3 font-[family-name:var(--font-display)] text-4xl md:text-5xl">{title}</h1>
+        </div>
+      </section>
+      <section className="mx-auto grid max-w-6xl gap-6 px-4 py-16 md:grid-cols-2">
+        {sections.map((section) => (
+          <article key={`${section.heading}-${section.body}`} className="border border-[var(--color-gold-soft)] bg-white p-6 shadow-[var(--shadow-soft)]">
+            <h2 className="font-[family-name:var(--font-display)] text-2xl">{section.heading || title}</h2>
+            <p className="mt-3 text-[var(--color-blue)]">{section.body}</p>
+          </article>
+        ))}
+      </section>
+    </>
+  )
+}
+
+export function ProgrammeDetailPage() {
+  const { slug = '' } = useParams()
+  const programme = useQuery({ queryKey: ['programme', slug], queryFn: () => fetchProgramme(slug) })
+  if (programme.isLoading) return <p className="mx-auto max-w-3xl px-4 py-16">Loading programme…</p>
+  if (!programme.data) return <p className="mx-auto max-w-3xl px-4 py-16">This programme could not be loaded.</p>
+  const item = programme.data
   return (
     <section className="mx-auto max-w-3xl px-4 py-16">
-      {page.data?.is_placeholder && <p className="text-xs tracking-[0.18em] uppercase text-[var(--color-gold)]">Placeholder</p>}
-      <h1 className="mt-3 font-[family-name:var(--font-display)] text-4xl">{title}</h1>
-      <p className="mt-4 text-[var(--color-blue)]">{body}</p>
+      <p className="text-xs uppercase tracking-[0.16em] text-[var(--color-gold)]">{item.level}</p>
+      <h1 className="mt-3 font-[family-name:var(--font-display)] text-4xl">{item.name}</h1>
+      <DemoBadge show={item.is_demo} />
+      <p className="mt-4 text-[var(--color-blue)]">{item.overview}</p>
+      <dl className="mt-8 grid gap-4 sm:grid-cols-2">
+        <div className="bg-[var(--color-grey)] p-4"><dt className="text-xs uppercase tracking-[0.16em] text-[var(--color-gold)]">Department</dt><dd className="mt-2">{item.department}</dd></div>
+        <div className="bg-[var(--color-grey)] p-4"><dt className="text-xs uppercase tracking-[0.16em] text-[var(--color-gold)]">Duration</dt><dd className="mt-2">{item.duration_months} months</dd></div>
+        <div className="bg-[var(--color-grey)] p-4"><dt className="text-xs uppercase tracking-[0.16em] text-[var(--color-gold)]">Study mode</dt><dd className="mt-2">{item.study_mode.replace('_', ' ')}</dd></div>
+        <div className="bg-[var(--color-grey)] p-4"><dt className="text-xs uppercase tracking-[0.16em] text-[var(--color-gold)]">Eligibility</dt><dd className="mt-2">{item.eligibility_summary}</dd></div>
+      </dl>
     </section>
   )
 }
@@ -59,7 +105,7 @@ export function ProgrammesPage() {
       </form>
       <div className="mt-8 grid gap-4 md:grid-cols-2">
         {(programmes.data ?? []).map((item) => (
-          <Link key={String(item.slug)} to={`/academics/programmes/${item.slug}`} className="border border-[var(--color-grey)] p-5">
+          <Link key={String(item.slug)} to={`/academics/programmes/${item.slug}`} className="border border-[var(--color-gold-soft)] bg-white p-5 shadow-[var(--shadow-soft)]">
             <h2 className="font-[family-name:var(--font-display)] text-2xl">{String(item.name)}</h2>
             <p className="mt-2 text-sm text-[var(--color-blue)]">{String(item.department)} · {String(item.study_mode)}</p>
             <DemoBadge show={Boolean(item.is_demo)} />
@@ -109,16 +155,17 @@ export function CourseDetailPage() {
 export function NewsPage() {
   const news = useQuery({ queryKey: ['news'], queryFn: fetchNews })
   return (
-    <section className="mx-auto max-w-3xl px-4 py-16">
+    <section className="mx-auto max-w-6xl px-4 py-16">
       <h1 className="font-[family-name:var(--font-display)] text-4xl">News</h1>
-      <ul className="mt-8 space-y-4">
+      <div className="mt-8 grid gap-4 md:grid-cols-2">
         {(news.data ?? []).map((item) => (
-          <li key={item.slug}>
-            <Link to={`/news/${item.slug}`} className="text-xl">{item.title}</Link>
+          <article key={item.slug} className="border border-[var(--color-gold-soft)] p-5 shadow-[var(--shadow-soft)]">
+            <Link to={`/news/${item.slug}`} className="font-[family-name:var(--font-display)] text-2xl">{item.title}</Link>
             <DemoBadge show={item.is_demo} />
-          </li>
+            <p className="mt-3 text-sm text-[var(--color-blue)]">{item.excerpt}</p>
+          </article>
         ))}
-      </ul>
+      </div>
     </section>
   )
 }
@@ -139,17 +186,18 @@ export function NewsDetailPage() {
 export function EventsPage() {
   const events = useQuery({ queryKey: ['events'], queryFn: fetchEvents })
   return (
-    <section className="mx-auto max-w-3xl px-4 py-16">
+    <section className="mx-auto max-w-6xl px-4 py-16">
       <h1 className="font-[family-name:var(--font-display)] text-4xl">Events</h1>
-      <ul className="mt-8 space-y-4">
+      <div className="mt-8 grid gap-4 md:grid-cols-2">
         {(events.data ?? []).map((item) => (
-          <li key={item.slug}>
-            <Link to={`/events/${item.slug}`} className="text-xl">{item.title}</Link>
+          <article key={item.slug} className="border border-[var(--color-gold-soft)] p-5 shadow-[var(--shadow-soft)]">
+            <Link to={`/events/${item.slug}`} className="font-[family-name:var(--font-display)] text-2xl">{item.title}</Link>
             <DemoBadge show={item.is_demo} />
-            <p className="text-sm text-[var(--color-blue)]">{item.venue}</p>
-          </li>
+            <p className="mt-3 text-sm text-[var(--color-blue)]">{item.venue}</p>
+            <p className="mt-1 text-sm text-[var(--color-blue)]">{item.summary}</p>
+          </article>
         ))}
-      </ul>
+      </div>
     </section>
   )
 }

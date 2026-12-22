@@ -26,10 +26,22 @@ export type NavigationPayload = {
 export const fetchHome = () => apiGet<HomePayload>('/api/v1/public/home')
 export const fetchNavigation = () => apiGet<NavigationPayload>('/api/v1/public/navigation')
 export const fetchPage = (slug: string) =>
-  apiGet<{ title: string; is_placeholder: boolean; sections: { heading?: string | null; body?: string | null }[] }>(
+  apiGet<{ title: string; is_placeholder: boolean; sections: { key?: string; heading?: string | null; body?: string | null }[] }>(
     `/api/v1/public/pages/${slug}`,
   )
 export const fetchProgrammes = (query = '') => apiGet<Array<Record<string, string | boolean | number>>>(`/api/v1/public/programmes${query}`)
+export const fetchProgramme = (slug: string) =>
+  apiGet<{
+    slug: string
+    name: string
+    overview?: string | null
+    level: string
+    duration_months: number
+    study_mode: string
+    eligibility_summary?: string | null
+    department: string
+    is_demo: boolean
+  }>(`/api/v1/public/programmes/${slug}`)
 export const fetchCourses = (query = '') => apiGet<Array<Record<string, string | boolean | number | null>>>(`/api/v1/public/courses${query}`)
 export const fetchCourse = (slug: string) => apiGet<Record<string, unknown>>(`/api/v1/public/courses/${slug}`)
 export const fetchNews = () => apiGet<Array<{ slug: string; title: string; excerpt?: string; is_demo: boolean }>>('/api/v1/public/news')

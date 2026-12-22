@@ -10,6 +10,8 @@ const fallbackNav = [
   { label: 'Admissions', href: '/admissions' },
   { label: 'Research', href: '/research' },
   { label: 'Campus', href: '/campus' },
+  { label: 'Achievements', href: '/achievements' },
+  { label: 'Placements', href: '/placements' },
   { label: 'News', href: '/news' },
   { label: 'Events', href: '/events' },
   { label: 'Contact', href: '/contact' },

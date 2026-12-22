@@ -39,17 +39,58 @@ from app.models.identity import Role, User, UserRole
 DEMO_PASSWORD = "ChangeMeDemo!23"
 
 PAGES = {
-    "about": ("About", "SP Institute of Technology is presented here with editable placeholder copy until official text is published."),
-    "about/history": ("History", "Institutional history will be published here."),
-    "about/leadership": ("Leadership", "Leadership names will be published when confirmed. Name to be announced."),
-    "about/accreditation": ("Accreditation and Recognition", "Accreditation details will be published when confirmed."),
-    "academics": ("Academics", "Explore DEMO programmes and courses while official offerings are confirmed."),
-    "admissions": ("Admissions", "Admission dates, eligibility, and fees will be published by the institute."),
-    "admissions/fees": ("Fees", "Fee information will be published by the institute."),
-    "admissions/apply": ("Apply", "Online application will collect DEMO applications in development. Official intake details are not yet published."),
-    "research": ("Research", "Research centres, projects, and publications will appear here when records are published."),
-    "campus": ("Campus", "Campus facilities and student activities will appear here when records are published."),
-    "contact": ("Contact", "Use the contact form. Address, phone, and email remain editable placeholders."),
+    "about": [
+        ("overview", "About the institute", "SP Institute of Technology is building a public website for study, research, campus life, and student services. Official overview copy will replace this DEMO introduction when it is published."),
+        ("vision", "Vision", "DEMO vision: a technology institute known for careful teaching, practical laboratories, and graduates prepared for further study and work."),
+        ("mission", "Mission", "DEMO mission: publish clear programme information, support students through the portal, and keep official records editable by the institute."),
+    ],
+    "about/history": [
+        ("history", "History", "Official institutional history has not been published yet. This page will carry the confirmed timeline when the institute provides it."),
+    ],
+    "about/leadership": [
+        ("leadership", "Leadership", "Leadership names will be published when confirmed. Name to be announced."),
+    ],
+    "about/accreditation": [
+        ("accreditation", "Accreditation and Recognition", "Accreditation and recognition details will be published when confirmed. No ranking or approval is claimed on this DEMO page."),
+    ],
+    "academics": [
+        ("overview", "Academics", "Explore DEMO programmes and courses while official offerings are confirmed. Each sample record is labelled DEMO and is not an official course list."),
+        ("learning", "Learning approach", "DEMO teaching notes describe lectures, laboratory practice, assignments, and library study. Official regulations and calendars will be added later."),
+    ],
+    "admissions": [
+        ("overview", "Admissions", "Admission dates, eligibility, and fees will be published by the institute. The notes below are a DEMO guide to how the admissions pages will work."),
+        ("process", "How to apply", "DEMO steps: read the programme note, prepare identity and qualification documents, submit an enquiry, and wait for official dates. The full online application will open when admissions are published."),
+        ("eligibility", "Eligibility", "Official eligibility will be published with each programme. DEMO programme pages currently show sample eligibility text only."),
+    ],
+    "admissions/fees": [
+        ("fees", "Fees", "Fee information will be published by the institute. This page does not list official fees."),
+    ],
+    "admissions/apply": [
+        ("apply", "Apply", "Online application will collect DEMO applications in development. Official intake details are not yet published. Use Contact for an admissions enquiry."),
+    ],
+    "research": [
+        ("overview", "Research", "DEMO research activity covers student projects, laboratory practice, and applied engineering themes. Official centres and publications will appear when records are published."),
+        ("themes", "DEMO research themes", "Computing systems, electronics and communication, mechanical design, and campus sustainability are shown here as labelled DEMO themes."),
+        ("projects", "DEMO projects", "Sample projects include a campus energy dashboard, a library search prototype, and a student attendance study. These are demonstration records, not published institute projects."),
+    ],
+    "campus": [
+        ("overview", "Campus", "DEMO campus notes describe classrooms, laboratories, the library, sports grounds, and student clubs. Official facility details will replace these samples."),
+        ("labs", "Laboratories", "DEMO laboratories support electronics practice, computing work, and design projects. Photographs on this website are illustrative campus images."),
+        ("library", "Library", "The DEMO library note describes quiet study, reference support, and course reading. Official hours and collections will be published later."),
+    ],
+    "achievements": [
+        ("overview", "Achievements", "Official institute achievements have not been published. The cards on this page are labelled DEMO examples of how awards, projects, and student milestones can be presented."),
+        ("projects", "DEMO project milestones", "DEMO 2026: student teams completed a campus navigation prototype, a water-quality sensor kit, and a public speaking showcase."),
+        ("community", "DEMO campus milestones", "DEMO 2026: the institute website opened a student portal, a document request desk, and a public news and events listing."),
+    ],
+    "placements": [
+        ("overview", "Placements", "Official placement records have not been published. The figures and recruiter names below are labelled DEMO samples for layout only."),
+        ("summary", "DEMO placement snapshot", "DEMO sample: 120 students in the demonstration cohort, 96 DEMO offers recorded, and 18 DEMO organisations listed. These numbers are not official placement statistics."),
+        ("support", "Placement preparation", "DEMO support includes CV clinics, interview practice, and internship briefings. Official placement policy will be published by the institute."),
+    ],
+    "contact": [
+        ("contact", "Contact", "Use the contact form. Address, phone, and email remain editable placeholders until the institute publishes official contact details."),
+    ],
 }
 
 
@@ -345,35 +386,11 @@ def seed_demo(db: Session, admin: User) -> None:
     if not db.scalar(select(DocumentRequest).limit(1)):
         db.add(DocumentRequest(student_id=student.id, document_type="bonafide", purpose="DEMO request", status="requested"))
 
-    if not db.scalar(select(NewsArticle).limit(1)):
-        db.add(
-            NewsArticle(
-                title="DEMO news: campus briefing",
-                slug="demo-campus-briefing",
-                excerpt="A labelled DEMO news item.",
-                body="This DEMO article demonstrates the news listing. It is not an official institute announcement.",
-                status="published",
-                published_at=datetime.now(UTC),
-                is_featured=True,
-                is_demo=True,
-            )
-        )
+    _ensure_catalogue(db, faculty)
+    _ensure_news_and_events(db)
 
-    if not db.scalar(select(Event).limit(1)):
-        db.add(
-            Event(
-                title="DEMO open information session",
-                slug="demo-open-session",
-                summary="A labelled DEMO event.",
-                body="This DEMO event is for development only.",
-                venue="[Venue placeholder]",
-                starts_at=datetime.now(UTC) + timedelta(days=12),
-                status="published",
-                is_demo=True,
-            )
-        )
-
-    for slug, (title, body) in PAGES.items():
+    for slug, sections in PAGES.items():
+        title = sections[0][1]
         page = db.scalar(select(WebsitePage).where(WebsitePage.slug == slug))
         if not page:
             page = WebsitePage(
@@ -385,4 +402,149 @@ def seed_demo(db: Session, admin: User) -> None:
             )
             db.add(page)
             db.flush()
-            db.add(WebsitePageSection(page_id=page.id, key="body", heading=title, body=body, sort_order=0, extra_json={}))
+        else:
+            page.title = title
+            page.is_placeholder = True
+        existing = {section.key: section for section in page.sections}
+        wanted = {key for key, _, _ in sections}
+        for section in list(page.sections):
+            if section.key not in wanted:
+                db.delete(section)
+        for index, (key, heading, body) in enumerate(sections):
+            section = existing.get(key)
+            if section:
+                section.heading = heading
+                section.body = body
+                section.sort_order = index
+            else:
+                db.add(WebsitePageSection(page_id=page.id, key=key, heading=heading, body=body, sort_order=index, extra_json={}))
+
+
+def _ensure_catalogue(db: Session, faculty: Faculty) -> None:
+    departments = [
+        ("demo-cse", "DEMO Computer Science", "DEMO-CSE", "DEMO department for computing programmes."),
+        ("demo-ece", "DEMO Electronics", "DEMO-ECE", "DEMO department for electronics and communication."),
+        ("demo-mech", "DEMO Mechanical Engineering", "DEMO-MECH", "DEMO department for design and manufacturing."),
+        ("demo-civil", "DEMO Civil Engineering", "DEMO-CIVIL", "DEMO department for infrastructure studies."),
+        ("demo-mgmt", "DEMO Management", "DEMO-MGMT", "DEMO department for management studies."),
+    ]
+    department_rows: dict[str, Department] = {}
+    for slug, name, code, summary in departments:
+        row = db.scalar(select(Department).where(Department.slug == slug))
+        if not row:
+            row = Department(
+                faculty_id=faculty.id,
+                name=name,
+                slug=slug,
+                code=code,
+                summary=summary,
+                contact_email="[Department email placeholder]",
+                is_demo=True,
+            )
+            db.add(row)
+            db.flush()
+        department_rows[slug] = row
+
+    programmes = [
+        ("demo-cse", "demo-btech-cse", "DEMO B.Tech Computer Science", "DEMO-BT-CSE", "ug", 48),
+        ("demo-ece", "demo-btech-ece", "DEMO B.Tech Electronics", "DEMO-BT-ECE", "ug", 48),
+        ("demo-mech", "demo-btech-mech", "DEMO B.Tech Mechanical", "DEMO-BT-MECH", "ug", 48),
+        ("demo-civil", "demo-diploma-civil", "DEMO Diploma in Civil Engineering", "DEMO-DP-CIVIL", "diploma", 36),
+        ("demo-mgmt", "demo-mba", "DEMO MBA", "DEMO-MBA", "pg", 24),
+        ("demo-cse", "demo-mtech-cse", "DEMO M.Tech Computer Science", "DEMO-MT-CSE", "pg", 24),
+    ]
+    for dept_slug, slug, name, code, level, months in programmes:
+        if db.scalar(select(Programme).where(Programme.slug == slug)):
+            continue
+        db.add(
+            Programme(
+                department_id=department_rows[dept_slug].id,
+                name=name,
+                slug=slug,
+                code=code,
+                level=level,
+                duration_months=months,
+                study_mode="full_time",
+                eligibility_summary="DEMO eligibility text. Official eligibility will be published by the institute.",
+                category="engineering" if level != "pg" or "MBA" not in name else "management",
+                overview="This is a labelled DEMO programme, not an official offering.",
+                status="published",
+                is_demo=True,
+            )
+        )
+
+    courses = [
+        ("demo-cse", "demo-data-structures", "DEMO Data Structures", "DEMO-CS201", "ug"),
+        ("demo-cse", "demo-databases", "DEMO Database Systems", "DEMO-CS301", "ug"),
+        ("demo-ece", "demo-digital-electronics", "DEMO Digital Electronics", "DEMO-EC201", "ug"),
+        ("demo-mech", "demo-engineering-design", "DEMO Engineering Design", "DEMO-ME210", "ug"),
+        ("demo-mgmt", "demo-organisational-behaviour", "DEMO Organisational Behaviour", "DEMO-MB510", "pg"),
+    ]
+    for dept_slug, slug, name, code, level in courses:
+        if db.scalar(select(Course).where(Course.slug == slug)):
+            continue
+        course = Course(
+            department_id=department_rows[dept_slug].id,
+            name=name,
+            slug=slug,
+            code=code,
+            level=level,
+            duration_months=6,
+            study_mode="full_time",
+            eligibility_summary="DEMO eligibility text.",
+            category="engineering",
+            credits=Decimal("4.00"),
+            overview="DEMO course used to demonstrate discovery and student academics.",
+            status="published",
+            is_demo=True,
+        )
+        db.add(course)
+        db.flush()
+        db.add(CourseModule(course_id=course.id, title=f"{name}: DEMO module 1", sequence=1, summary="DEMO module."))
+        db.add(CourseModule(course_id=course.id, title=f"{name}: DEMO module 2", sequence=2, summary="DEMO module."))
+
+
+def _ensure_news_and_events(db: Session) -> None:
+    news_items = [
+        ("demo-campus-briefing", "DEMO news: campus briefing", "A labelled DEMO news item.", "This DEMO article demonstrates the news listing. It is not an official institute announcement."),
+        ("demo-lab-week", "DEMO news: laboratory practice week", "Sample story about laboratory sessions.", "DEMO students practised measurement, coding, and design reviews during a sample laboratory week."),
+        ("demo-library-evening", "DEMO news: library study evening", "Sample story about library hours.", "A DEMO library evening gave students a quiet place to prepare assignments and group presentations."),
+        ("demo-placement-clinic", "DEMO news: placement preparation clinic", "Sample story about career preparation.", "A DEMO clinic covered CV writing, interview practice, and internship questions. Official placement news will be published separately."),
+    ]
+    for slug, title, excerpt, body in news_items:
+        if db.scalar(select(NewsArticle).where(NewsArticle.slug == slug)):
+            continue
+        db.add(
+            NewsArticle(
+                title=title,
+                slug=slug,
+                excerpt=excerpt,
+                body=body,
+                status="published",
+                published_at=datetime.now(UTC),
+                is_featured=slug == "demo-campus-briefing",
+                is_demo=True,
+            )
+        )
+
+    events = [
+        ("demo-open-session", "DEMO open information session", "A labelled DEMO event.", "This DEMO event is for development only.", "[Venue placeholder]", 12),
+        ("demo-research-showcase", "DEMO research showcase", "Sample showcase of student projects.", "DEMO teams present prototypes and posters. This is not an official institute event.", "DEMO seminar hall", 20),
+        ("demo-sports-meet", "DEMO campus sports meet", "Sample campus sports afternoon.", "A DEMO sports meet for students and staff. Official dates will be published later.", "DEMO sports ground", 28),
+        ("demo-alumni-talk", "DEMO careers conversation", "Sample careers talk.", "A DEMO conversation about internships and further study. Speaker names will be announced when confirmed.", "DEMO auditorium", 35),
+    ]
+    for slug, title, summary, body, venue, days in events:
+        if db.scalar(select(Event).where(Event.slug == slug)):
+            continue
+        db.add(
+            Event(
+                title=title,
+                slug=slug,
+                summary=summary,
+                body=body,
+                venue=venue,
+                starts_at=datetime.now(UTC) + timedelta(days=days),
+                status="published",
+                is_demo=True,
+            )
+        )
