@@ -512,7 +512,11 @@ def _ensure_news_and_events(db: Session) -> None:
         ("demo-placement-clinic", "DEMO news: placement preparation clinic", "Sample story about career preparation.", "A DEMO clinic covered CV writing, interview practice, and internship questions. Official placement news will be published separately."),
     ]
     for slug, title, excerpt, body in news_items:
-        if db.scalar(select(NewsArticle).where(NewsArticle.slug == slug)):
+        existing_news = db.scalar(select(NewsArticle).where(NewsArticle.slug == slug))
+        if existing_news:
+            existing_news.title = title
+            existing_news.excerpt = excerpt
+            existing_news.body = body
             continue
         db.add(
             NewsArticle(
@@ -528,13 +532,18 @@ def _ensure_news_and_events(db: Session) -> None:
         )
 
     events = [
-        ("demo-open-session", "DEMO open information session", "A labelled DEMO event.", "This DEMO event is for development only.", "[Venue placeholder]", 12),
+        ("demo-open-session", "DEMO open information session", "A labelled DEMO event.", "This DEMO event is for development only.", "DEMO seminar hall", 12),
         ("demo-research-showcase", "DEMO research showcase", "Sample showcase of student projects.", "DEMO teams present prototypes and posters. This is not an official institute event.", "DEMO seminar hall", 20),
         ("demo-sports-meet", "DEMO campus sports meet", "Sample campus sports afternoon.", "A DEMO sports meet for students and staff. Official dates will be published later.", "DEMO sports ground", 28),
         ("demo-alumni-talk", "DEMO careers conversation", "Sample careers talk.", "A DEMO conversation about internships and further study. Speaker names will be announced when confirmed.", "DEMO auditorium", 35),
     ]
     for slug, title, summary, body, venue, days in events:
-        if db.scalar(select(Event).where(Event.slug == slug)):
+        existing_event = db.scalar(select(Event).where(Event.slug == slug))
+        if existing_event:
+            existing_event.title = title
+            existing_event.summary = summary
+            existing_event.body = body
+            existing_event.venue = venue
             continue
         db.add(
             Event(

@@ -61,6 +61,13 @@ export function ProgrammeDetailPage() {
   if (!programme.data) return <p className="mx-auto max-w-3xl px-4 py-16">This programme could not be loaded.</p>
   const item = programme.data
   return (
+    <>
+    <section className="page-banner text-white" style={{ ['--banner-image' as string]: 'url("/images/classroom.jpg")' }}>
+      <div className="mx-auto max-w-6xl px-4 py-16">
+        <p className="text-xs uppercase tracking-[0.16em] text-[var(--color-gold)]">{item.level}</p>
+        <h1 className="mt-3 font-[family-name:var(--font-display)] text-4xl">{item.name}</h1>
+      </div>
+    </section>
     <section className="mx-auto max-w-3xl px-4 py-16">
       <p className="text-xs uppercase tracking-[0.16em] text-[var(--color-gold)]">{item.level}</p>
       <h1 className="mt-3 font-[family-name:var(--font-display)] text-4xl">{item.name}</h1>
@@ -73,6 +80,7 @@ export function ProgrammeDetailPage() {
         <div className="bg-[var(--color-grey)] p-4"><dt className="text-xs uppercase tracking-[0.16em] text-[var(--color-gold)]">Eligibility</dt><dd className="mt-2">{item.eligibility_summary}</dd></div>
       </dl>
     </section>
+    </>
   )
 }
 
@@ -155,8 +163,14 @@ export function CourseDetailPage() {
 export function NewsPage() {
   const news = useQuery({ queryKey: ['news'], queryFn: fetchNews })
   return (
+    <>
+    <section className="page-banner text-white" style={{ ['--banner-image' as string]: 'url("/images/campus-life.jpg")' }}>
+      <div className="mx-auto max-w-6xl px-4 py-16">
+        <h1 className="font-[family-name:var(--font-display)] text-4xl">News</h1>
+      </div>
+    </section>
     <section className="mx-auto max-w-6xl px-4 py-16">
-      <h1 className="font-[family-name:var(--font-display)] text-4xl">News</h1>
+      <h1 className="sr-only">News stories</h1>
       <div className="mt-8 grid gap-4 md:grid-cols-2">
         {(news.data ?? []).map((item) => (
           <article key={item.slug} className="border border-[var(--color-gold-soft)] p-5 shadow-[var(--shadow-soft)]">
@@ -167,6 +181,7 @@ export function NewsPage() {
         ))}
       </div>
     </section>
+    </>
   )
 }
 
@@ -186,8 +201,14 @@ export function NewsDetailPage() {
 export function EventsPage() {
   const events = useQuery({ queryKey: ['events'], queryFn: fetchEvents })
   return (
+    <>
+    <section className="page-banner text-white" style={{ ['--banner-image' as string]: 'url("/images/campus-hero.jpg")' }}>
+      <div className="mx-auto max-w-6xl px-4 py-16">
+        <h1 className="font-[family-name:var(--font-display)] text-4xl">Events</h1>
+      </div>
+    </section>
     <section className="mx-auto max-w-6xl px-4 py-16">
-      <h1 className="font-[family-name:var(--font-display)] text-4xl">Events</h1>
+      <h1 className="sr-only">Upcoming events</h1>
       <div className="mt-8 grid gap-4 md:grid-cols-2">
         {(events.data ?? []).map((item) => (
           <article key={item.slug} className="border border-[var(--color-gold-soft)] p-5 shadow-[var(--shadow-soft)]">
@@ -199,6 +220,7 @@ export function EventsPage() {
         ))}
       </div>
     </section>
+    </>
   )
 }
 

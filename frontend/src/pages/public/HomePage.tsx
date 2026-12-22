@@ -197,7 +197,7 @@ export function HomePage() {
               <li key={item.slug} className="border-b border-[var(--color-gold-soft)] pb-4">
                 <Link to={`/events/${item.slug}`} className="font-medium">{item.title}</Link>
                 <DemoBadge show={item.is_demo} />
-                <p className="text-sm text-[var(--color-blue)]">{new Date(item.starts_at).toLocaleString()}</p>
+                <p className="text-sm text-[var(--color-blue)]">{new Date(item.starts_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</p>
               </li>
             ))}
           </ul>
