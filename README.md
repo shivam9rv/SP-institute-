@@ -20,6 +20,18 @@ docker compose up --build
 - API docs: http://localhost:8000/api/docs
 - Mailpit: http://localhost:8025
 
+## Phone app
+
+The React Native app lives in `mobile/`. It reuses the existing API and does not replace the website.
+
+```bash
+cd mobile
+npm install
+npx expo start
+```
+
+Install Expo Go on a phone and scan the QR code. For a computer browser preview, run `npm run web` in `mobile/`. Details are in `mobile/README.md`.
+
 Compose runs migrations and the DEMO seed on API start.
 
 ## Run locally without Compose

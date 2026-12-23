@@ -16,6 +16,9 @@ build/
 node_modules/
 frontend/dist/
 frontend/.vite/
+mobile/.expo/
+mobile/dist/
+mobile/web-build/
 
 # IDE / OS
 .DS_Store
